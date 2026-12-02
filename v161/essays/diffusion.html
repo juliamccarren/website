@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <!-- Manifest PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Julia">
+    <meta name="theme-color" content="#d946ef">
+
+    <link rel="apple-touch-icon" href="images/icons/app_icon_192.png">
+
+    <!-- SEO & Identity -->
+    <meta name="robots" content="index, follow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture of Modern AI Music Generation | Julia McCarren</title>
+
+    <!-- Preloads & Scripts -->
+    <script src="../js/tailwindcss.js"></script>
+    <script src="../js/lucide.js"></script>
+    <script src="../js/VersionCore.js"></script> 
+    <script src="../js/Placeholder.js"></script>
+    <script id="MathJax-script" async src="../js/tex-mml-chtml.js"></script>
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'matrix'
+            }
+        };
+    </script>    
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body class="overflow-x-hidden bg-black text-white">
+
+    <!-- Header placeholder -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content Area -->
+    <div class="content-wrapper pt-28 min-h-screen">
+        <main class="container mx-auto px-6 max-w-7xl py-10">
+            
+        <!-- Page Title -->    
+        <div class="mb-16">
+            <h1><span class="cyber-gradient-text">From Vectors</span> To Sound</h1>
+            <p class="text-neutral-500 font-bold uppercase tracking-[0.4em] text-xs mb-0">Architecture, Modular Training, and the Fusion of Language and Music</p>
+        </div>
+
+        <article class="border-b border-neutral-900 space-y-8">
+
+            <p class="text-lg text-neutral-300 leading-relaxed">
+                The synthesis of complex polyphonic musical works over spans of several minutes ranks among the most demanding challenges in machine learning. A complete piece of music unites two fundamental, diametrically opposed domains: discrete, symbolic macro-structuring (composition) and continuous, high-frequency signal physics (sound synthesis). Modern architectures resolve this conflict through strict functional decoupling and a modular bottom-up training paradigm.
+            </p>
+
+            <!-- Chapter 1 -->
+            <h2><a href="#">1. Architecture Overview: The Three System Levels</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                Modern state-of-the-art architectures solve the scaling problem by dividing the generation pipeline into three specialized tiers, coupled together seamlessly.
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm mb-4">
+                    <span class="text-white font-semibold">Macro-Level (The Composer-Transformer):</span> Acts as the global conductor. It processes text prompts, lyrics, style specifications, and structural markers (e.g., <code>[Verse]</code>, <code>[Chorus]</code>) at a low temporal rate (<strong class="text-white">20 to 50 Hz</strong>). It plans the formal blueprint, chord progressions, and linguistic binding globally over the entire song (2 to 4 minutes) within a high-dimensional vector space ($d_{\text{model}}$ between <strong class="text-white">1,024 and 4,096 dimensions</strong>). Global context is maintained via <strong class="text-white">Key-Value Caching (KV Cache)</strong>.
+                </li>
+                <li class="text-neutral-300 text-sm mb-4">
+                    <span class="text-white font-semibold">The Elastic Hinge (Cross-Attention):</span> Sits between the semantic plan and the physical synthesis. Because music is not temporally rigid (accounting for reverb tails, anticipation, and micro-agogics), Cross-Attention uses the diffusion model as <strong class="text-white">Queries ($Q$)</strong> and the composer score as <strong class="text-white">Keys ($K$)</strong> and <strong class="text-white">Values ($V$)</strong>. This allows the synthesis model to flexibly look backward and forward in time.
+                </li>
+                <li class="text-neutral-300 text-sm">
+                    <span class="text-white font-semibold">Micro- & Signal-Level (Diffusion Model & Neural Decoder):</span> The musicians and sound engineers. The diffusion model operates in a compact continuous latent space (<strong class="text-white">64 to 100 dimensions</strong>) to generate spectral microstructure within local chunks (30–60s). Finally, a neural convolutional decoder (e.g., HiFi-GAN or DAC) converts this representation into a continuous physical oscillation at <strong class="text-white">44.1 kHz or 48 kHz</strong>.
+                </li>
+            </ul>
+
+            <!-- Chapter 2 -->
+            <h2><a href="#">2. The Modular Training Process: Bottom-Up Architecture</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                To prevent computational collapse and training instability, the system is <strong class="text-white">not</strong> trained end-to-end in one giant step. Instead, it relies on a modular, bottom-up training approach where each tier is built and optimized independently.
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm mb-4">
+                    <span class="text-white font-semibold">Step 1: The Signal Foundation (Neural Decoder):</span> The neural decoder is trained completely in isolation on massive audio datasets. It learns how to translate latent vectors into clean, phase-stable, click-free waveforms using broad F(inite) I(mpulse) R(esponse) convolution filters ($K = 3, 7, 11$). Once perfected, <strong class="text-white">its weights are frozen</strong>.
+                </li>
+                <li class="text-neutral-300 text-sm mb-4">
+                    <span class="text-white font-semibold">Step 2: The Latent Space (Diffusion Model):</span> Operating within the frozen latent space, the diffusion model learns how to denoise and structure acoustic microstructures within local windows, conditioned by latent blending and overlapping chunk generation.
+                </li>
+                <li class="text-neutral-300 text-sm">
+                    <span class="text-white font-semibold">Step 3: The Macro Planner (Composer-Transformer):</span> Finally, the autoregressive composer is trained on symbolic structures, chord progressions, and lyrics. Because the lower decoder and diffusion levels are already stable and frozen, the composer can focus entirely on high-level cognitive planning.
+                </li>
+            </ul>
+
+            <!-- Chapter 3 -->
+            <h2><a href="#">3. The Fusion of Language and Music: Voice, Phonemes, and Alignment</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                A major breakthrough of modern generative audio is that <strong class="text-white">instrumentals and human speech/vocals are bound together into a single, unified vector space ($H_{\text{comp}}$)</strong>. 
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">From Written Lyrics to Phonemes</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Computers cannot process raw written graphemes (such as the word "boring") directly for acoustic alignment. During data preparation:
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">G2P (Grapheme-to-Phoneme):</span> Song lyrics are automatically converted into standardized phonetic symbols (e.g., `/b/, /ɔː/, /r/, /ɪ/, /ŋ/`).</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Forced Alignment:</span> Specialized tools (like the Montreal Forced Aligner) analyze the raw singing audio alongside the phoneme list to pinpoint exact millisecond <strong class="text-white">timestamps</strong> for every single sung sound during training.</li>
+            </ul>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Linguistic Binding and Probabilistic Interpolation</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                The composer-transformer is trained on these time-aligned data points, learning precisely *when* a phoneme must be triggered relative to the musical beat and meter. 
+            </p>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                When generating new prompts or dealing with styles where text and rhythm stretch across unchartered territory, the model relies on probabilistic smoothing and vector embeddings. Because it works mathematically rather than understanding human meaning, phonetically close sounds (such as a voiced bilabial plosive `/b/` shifting into an alveolar `/d/`) can occasionally cause phonetic shifts or hallucinations (such as generating <em class="text-white">"doring"</em> instead of <em class="text-white">"boring"</em>).
+            </p>
+
+            <!-- Chapter 4 -->
+            <h2><a href="#">4. Summary and Architecture Matrix</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-6">
+                Modern music generation solves the scaling problem through functional specialization and modular training: the autoregressive composer handles global cognitive planning over minutes at low temporal rate, sharing a unified semantic space with text and phonemes. The continuous diffusion model models spectral microstructure within local windows via cross-attention, and the neural convolutional decoder acts as a physical transducer utilizing broad kernels to upscale latent states phase-stably to full audio sampling rates.
+            </p>
+
+            <!-- Table Wrapper -->
+            <div class="overflow-x-auto mb-12 border border-white/10 rounded-2xl p-4 bg-neutral-950">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-neutral-800 text-white">
+                            <th class="p-3">Parameter</th>
+                            <th class="p-3">Macro-Level: Composer-Transformer</th>
+                            <th class="p-3">Micro-Level: Diffusion Model</th>
+                            <th class="p-3">Signal-Level: Neural Decoder</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-neutral-300 divide-y divide-neutral-900">
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Primary Task</td>
+                            <td class="p-3">Semantic plan, form, lyrics, phonemes</td>
+                            <td class="p-3">Spectral microstructure, denoising</td>
+                            <td class="p-3">Physical waveform, phase reconstruction</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Mathematical Model</td>
+                            <td class="p-3">Autoregressive Causal-Transformer</td>
+                            <td class="p-3">Denoising Diffusion Probabilistic Model (DDPM/DiT)</td>
+                            <td class="p-3">Transposed Convolutional Network (e.g., HiFi-GAN)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Temporal Sampling Rate</td>
+                            <td class="p-3">20 to 50 Hz</td>
+                            <td class="p-3">50 to 100 Hz</td>
+                            <td class="p-3">44,100 to 48,000 Hz</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Step Duration ($\Delta t$)</td>
+                            <td class="p-3">20 to 50 ms per token</td>
+                            <td class="p-3">10 to 20 ms per latent frame</td>
+                            <td class="p-3">approx. 20.8 to 22.7 $\mu$s per sample</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Dimensionality</td>
+                            <td class="p-3">1,024 to 4,096 (Discrete/Embeddings)</td>
+                            <td class="p-3">64 to 100 (Continuous)</td>
+                            <td class="p-3">1 (Mono) to 2 (Stereo PCM)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Working Scope / Window</td>
+                            <td class="p-3">Global (Entire song: 2 to 4 min)</td>
+                            <td class="p-3">Locally blocked (30 to 60 s chunks)</td>
+                            <td class="p-3">Continuously sliding via kernels</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Context Coupling</td>
+                            <td class="p-3">Full Self-Attention via KV-Cache</td>
+                            <td class="p-3">Cross-Attention to composer keys/values</td>
+                            <td class="p-3">Local receptive fields ($K = 3, 7, 11$)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Training Paradigm</td>
+                            <td class="p-3">Trained last on symbolic & text data</td>
+                            <td class="p-3">Trained second on frozen latent space</td>
+                            <td class="p-3">Trained first from scratch & frozen</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Image Container -->
+            <div class="relative rounded-3xl overflow-hidden border border-white/10 group mb-12">
+                <img src="../images/under_the_hood.webp" alt="Julia looking under the hood">
+                <div class="absolute bottom-6 left-8">
+                    <p class="text-[10px] font-black uppercase tracking-[0.5em] text-black/80">Julia looking under the hood</p>
+                </div>
+            </div>
+
+        </article>
+
+        </main>
+
+        <!-- Footer placeholder -->
+        <div id="footer-placeholder"></div>
+    </div>
+
+</body>
+</html>
