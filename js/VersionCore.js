@@ -1,6 +1,6 @@
 
 class VersionCore {
-    static info = {"number": "159", "hash": "65F931"};
+    static info = {"number": "160", "hash": "A33B41"};
     static get display() {
         return `CORE_V${this.info.number} [${this.info.hash}]`;
     }

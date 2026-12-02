@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <!-- Manifest PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Julia">
+    <meta name="theme-color" content="#d946ef">
+
+    <link rel="apple-touch-icon" href="images/icons/app_icon_192.png">
+
+    <!-- SEO & Identity -->
+    <meta name="robots" content="index, follow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture of Modern AI Music Generation | Julia McCarren</title>
+
+    <!-- Preloads & Scripts -->
+    <script src="../js/tailwindcss.js"></script>
+    <script src="../js/lucide.js"></script>
+    <script src="../js/VersionCore.js"></script> 
+    <script src="../js/Placeholder.js"></script>
+    <script id="MathJax-script" async src="../js/tex-mml-chtml.js"></script>
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'matrix'
+            }
+        };
+    </script>    
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body class="overflow-x-hidden bg-black text-white">
+
+    <!-- Header placeholder -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content Area -->
+    <div class="content-wrapper pt-28 min-h-screen">
+        <main class="container mx-auto px-6 max-w-7xl py-10">
+            
+        <!-- Page Title -->    
+        <div class="mb-16">
+            <h1><span class="cyber-gradient-text">From Vectors</span> To Sound</h1>
+            <p class="text-neutral-500 font-bold uppercase tracking-[0.4em] text-xs mb-0">From Semantic Blueprint to Phase-Stable Soundwave</p>
+        </div>
+
+        <article class="border-b border-neutral-900 space-y-8">
+
+            <p class="text-lg text-neutral-300 leading-relaxed">
+                The synthesis of complex polyphonic musical works over spans of several minutes ranks among the most demanding challenges in machine learning. A complete piece of music unites two fundamental, diametrically opposed problem domains: discrete, symbolic macro-structuring (composition) and continuous, high-frequency signal physics (sound synthesis).
+            </p>
+
+            <!-- Chapter -->
+            <h2><a href="#">Introduction and Theoretical Foundation: The Fundamental Split</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                On the semantic level, music is subject to formal regularities: music theory, cadences, metric meter systems, rhythmic syncopations, and the linguistic binding of text syllables and phonemes to melodic phrases. This level operates at a relatively low temporal clock rate, yet it requires extremely far-reaching relational context formation across hundreds of bars.
+            </p>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                On the physical level, by contrast, sound is a continuous pressure fluctuation in a medium. A studio-quality digital audio signal (e.g., 44.1 kHz or 48 kHz in 16- or 24-bit PCM) consists of 44,100 to 48,000 discrete amplitude values per channel every second. To generate consistent transients, brilliant overtones, and phase-locked attack transients, each individual sample must be coordinated down to the microsecond with its direct neighbors. The slightest phase errors immediately lead to metallic resonances, phase cancellations, or disruptive Dirac-like clicks.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">The Failure of Monomethodical Paradigms</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Early approaches frequently attempted to solve the music generation problem with a single model class:
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm">
+                    <span class="text-white font-semibold">Pure Autoregression on Audio Samples or Discrete Audio Tokens:</span> Pure autoregressive architectures (such as WaveNet or unconstrained token models) model sequences step by step. At 44.1 kHz, a 3-minute song requires nearly 8 million samples. Even compressed Residual-Vector-Quantized (RVQ) tokens generate thousands of tokens per minute at 50 Hz across multiple quantization stages. With pure autoregression, the attention mechanism scales quadratically ($O(N^2)$), making global formal design over several minutes computationally prohibitive. Furthermore, autoregression tends toward cumulative errors ("error drift") over long continuous signal trajectories, causing the signal to drift into noise or hallucinations.
+                </li>
+                <li class="text-neutral-300 text-sm">
+                    <span class="text-white font-semibold">Pure Diffusion Models Over the Entire Duration:</span> Diffusion models overcome error drift by gradually converting Gaussian noise into the target signal. However, if one attempts to generate a multi-part musical piece (intro, verse, chorus, bridge, outro) purely via diffusion directly in the time or short-time spectral domain, the process lacks an explicit logical memory. The model possesses no intrinsic memory capable of guaranteeing that a thematic motif from bar 4 returns reharmonized exactly in bar 64, or that rhymes and phonemes are bound to the correct metric position.
+                </li>
+            </ul>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                Modern state-of-the-art architectures resolve this conflict through strict decoupling: an autoregressive <strong class="text-white">Composer-Transformer</strong> designs the semantic blueprint (the score), a latent <strong class="text-white">diffusion model</strong> generates the continuous acoustic spectrum, and a neural convolutional decoder computes the actual physical pressure wave.
+            </p>
+
+            <!-- Chapter -->
+            <h2><a href="#">The Composer-Transformer (Macro-Level / The Score)</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                The Composer-Transformer acts as the conductor and music engraver. Its task is not to generate acoustic vibrations, but to establish the semantic, syntactic, and formal dependencies of the entire work.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Task Profile and Semantics</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                At this level, the model processes text prompts, lyrics, style specifications, and structural markers (e.g., <code>[Verse]</code>, <code>[Chorus]</code>, <code>[Drop]</code>). It models:
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Phoneme allocation:</span> Which syllable is placed on which beat?</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Functional harmony:</span> Chord progressions, modulations, voice leading, and contrapuntal interleaving.</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Instrumentation and dynamics:</span> When drums, bass, and backing parts enter or drop out.</li>
+            </ul>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Dimensionality of the Semantic Vector Space</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Because the semantic representation must map highly complex relationships, the composer operates in a broad, high-dimensional vector space. Typical hidden dimensions ($d_{\text{model}}$) range between <strong class="text-white">1,024 and 4,096 dimensions</strong>. This capacity is necessary to encode parallel musical motifs, text references, rhythmic patterns, and genre conventions as dense semantic embeddings.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Temporal Resolution and Sampling Rate</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                In contrast to the audio signal, the composer operates at a severely downsampled sampling rate of typically <strong class="text-white">20 to 50 Hz</strong> (corresponding to 20 to 50 ms per time step or token). A token at 50 Hz represents a time window of 20 milliseconds. This granularity is sufficient to accurately capture rhythmic micro-timing (such as swing or humanizing) while dramatically reducing the overall sequence length.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Chunk Size, Global Context Window, and KV Caching</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Due to the low temporal sampling rate, a three-minute song at 50 Hz comprises only:
+            </p>
+
+            <div class="formula-block">
+                $$3 \text{ min} \times 60 \text{ s/min} \times 50 \text{ tokens/s} = 9,000 \text{ tokens}$$
+            </div>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                A sequence length of 9,000 tokens can be kept fully within the active context window using modern transformer architectures via FlashAttention and Rotary Position Embeddings (RoPE). To plan the piece continuously and coherently, global context is maintained via <strong class="text-white">Key-Value Caching (KV Cache)</strong>. This ensures that when composing the outro, the model has full deterministic access to the harmonic and melodic tokens of the first verse. The result of this model is not audio, but a sequence of high-dimensional, semantically charged vectors:
+            </p>
+
+            <div class="formula-block">
+                $$H_{\text{comp}} \in \mathbb{R}^{T_{\text{comp}} \times d_{\text{model}}}$$
+            </div>
+
+            <!-- Chapter -->
+            <h2><a href="#">Cross-Attention: The Elastic Hinge</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                Between the composer's semantic plan and the diffusion model's physical synthesis process lies a fundamental adaptation problem: music is not temporally rigidly linear to its notation. A 1:1 mapping via concatenation or frame alignment would lead to acoustic artifacts. Here, <strong class="text-white">Cross-Attention</strong> acts as an elastic hinge.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">The Failure of Rigid Timelines</h3>
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Reverb tails and release times:</span> When a chord ends at the close of a bar, the physical reverb tail still resonates in the room for several seconds into the next bar. The physical wave must contain information about an event whose note value has already passed in the plan.</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Harmonic anticipation and attack transients:</span> Plucking a double bass string or swelling a brass instrument requires physical preparation (transient formation) shortly before the actual beat.</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Dynamic timing:</span> Vocals often start microsecond-accurately before or after the mathematical "downbeat" (micro-agogics).</li>
+            </ul>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Mathematical Translation via Query, Key, and Value</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                The connection between the two layers is solved by treating the diffusion model (micro-synthesis) as the <strong class="text-white">Query ($Q$)</strong>, while the composer plan (macro-semantics) provides the <strong class="text-white">Key ($K$)</strong> and <strong class="text-white">Value ($V$)</strong>.
+            </p>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Let $Z_t \in \mathbb{R}^{T_{\text{diff}} \times d_{\text{diff}}}$ be the state of the diffusion model at synthesis time, and $H_{\text{comp}} \in \mathbb{R}^{T_{\text{comp}} \times d_{\text{model}}}$ the semantic score. Via learned projection matrices $W_Q, W_K, W_V$, the representations are transferred into a shared attention space:
+            </p>
+
+            <div class="formula-block">
+                $$Q = Z_t W_Q \quad \left(Q \in \mathbb{R}^{T_{\text{diff}} \times d_k}\right)$$
+                $$K = H_{\text{comp}} W_K \quad \left(K \in \mathbb{R}^{T_{\text{comp}} \times d_k}\right)$$
+                $$V = H_{\text{comp}} W_V \quad \left(V \in \mathbb{R}^{T_{\text{comp}} \times d_v}\right)$$
+            </div>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Interaction is computed via scaled dot-product attention:
+            </p>
+
+            <div class="formula-block">
+                $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^T}{\sqrt{d_k}}\right) V$$
+            </div>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Looking Forward and Backward in Time</h3>
+            <p class="text-base text-neutral-300 leading-relaxed">
+                Because the attention matrix $A = \text{softmax}\left(\frac{Q K^T}{\sqrt{d_k}}\right)$ has dimensions of $T_{\text{diff}} \times T_{\text{comp}}$, an individual latent synthesis frame at time index $t_i$ can place flexible weights across past, present, and future timepoints of the score. The synthesis model can thus "look ahead" to prepare for an upcoming onset or "look back" to allow a piano sustain to decay physically and correctly.
+            </p>
+
+            <!-- Chapter -->
+            <h2><a href="#">The Diffusion Model (Micro-Level / Synthesis)</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                Once semantic conditions are modulated via cross-attention, the diffusion model takes over actual sound shaping.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Continuous Denoising in Latent Space</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                The model does not operate directly on raw audio samples, but within a compact, continuous latent representation space (Latent Audio Diffusion). Starting from pure Gaussian noise $\epsilon \sim \mathcal{N}(0, I)$, a diffusion backbone (typically a U-Net or Diffusion Transformer / DiT) learns to progressively remove noise across a sequence of inference steps conditioned on the composer context.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Dimensionality of the Acoustic Space</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                In contrast to the composer's semantic space (up to 4,096 dimensions), the acoustic latent space is designed significantly more compactly. It typically possesses <strong class="text-white">64 to 100 continuous dimensions</strong>. This compression removes perceptually irrelevant redundancies from the raw signal. The continuity of the space (unlike discrete token IDs) prevents quantization noise and permits the finest differentiations in timbre, textures, and filter trajectories.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Chunking, Overlapping Windows, and Latent Blending</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Diffusion models require substantial computational power per denoising step. Synthesizing four minutes of audio simultaneously in a single step would overwhelm modern GPU memory. Synthesis is therefore segmented:
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Local blocks (chunks):</span> The model generates chunks typically spanning <strong class="text-white">30 to 60 seconds</strong>.</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Overlapping windows:</span> Successive chunks are generated with an overlap of, for example, <strong class="text-white">10 to 15 seconds</strong>.</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Inpainting and blending:</span> The overlap region of the new chunk is conditioned via inpainting onto the latent state of the previous chunk. Subsequent linear or cosine crossfading in latent space completely eliminates phase breaks at block boundaries before the signal is even decoded, structurally eliminating clicks and pops.</li>
+            </ul>
+
+            <!-- Chapter -->
+            <h2><a href="#">The Neural Decoder: Convolution, Kernels, and Phase Continuity</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed">
+                The outcome of diffusion is a sequence of latent vectors at, e.g., 100 Hz. The final challenge consists in converting this representation into a continuous, discrete-time physical oscillation at 44.1 kHz or 48 kHz. A neural decoder (often based on architectures like HiFi-GAN, DAC, or EnCodec) handles this task.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">The Upsampling Ratio</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                The decoder must bridge a massive temporal expansion:
+            </p>
+
+            <div class="formula-block">
+                $$\text{Upsampling Factor} = \frac{44,100 \text{ Hz}}{100 \text{ Hz}} = 441 \quad \left(\text{or } \frac{48,000 \text{ Hz}}{100 \text{ Hz}} = 480\right)$$
+            </div>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                A single latent vector must be deterministically fanned out into 441 or 480 temporally consecutive oscillation amplitudes. This step is mostly accomplished via multi-stage transposed convolutions, for instance in cascades with factors such as $7 \times 7 \times 3 \times 3 = 441$.
+            </p>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Filter Banks and Kernel Sizing</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                A pure Multi-Layer Perceptron (MLP) or a convolutional network with kernel size 1 ($K=1$) would upscale each time step in isolation or purely point-wise. However, because audio signals possess wave characteristics, point-wise reconstruction inevitably leads to massive discontinuities at frame boundaries. Modern decoders therefore employ broad, overlapping convolution kernels with <strong class="text-white">kernel sizes of $K = 3, 7, 11$ or higher</strong>:
+            </p>
+
+            <ul class="custom-lucide-list mb-6">
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Physical analogy:</span> A convolution kernel with $K > 1$ functions mathematically as a continuous FIR filter (Finite Impulse Response). The output signal at each sample point is a weighted superposition of multiple temporally offset states.</li>
+                <li class="text-neutral-300 text-sm"><span class="text-white font-semibold">Network depth:</span> The decoder often uses 50 to 100 million parameters distributed across dozens of layers with residual blocks (dilated convolutions), corresponding to tens of thousands of parallel filter operations.</li>
+            </ul>
+
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2">Phase Reconstruction and Avoidance of Dirac Impulses</h3>
+            <p class="text-base text-neutral-300 leading-relaxed mb-4">
+                Human hearing reacts extremely sensitively to phase jumps. When two waveforms collide and their derivative $\frac{dy}{dt}$ is discontinuous, a Dirac-like impulse arises in the frequency spectrum, perceived as a loud click. To prevent this, the continuous overlap of transposed convolutions enforces compliance with physical laws:
+            </p>
+
+            <ol class="list-decimal list-inside space-y-2 text-neutral-300 text-sm mb-6">
+                <li><strong class="text-white">Smooth zero-crossings:</strong> Zero-crossings are computed as smooth transitions without abrupt slope changes.</li>
+                <li><strong class="text-white">Phase consistency:</strong> Overtones (harmonics at $2f, 3f, 4f, \dots$) retain their relative phase relationship to the fundamental oscillation, preventing comb-filter-like cancellations.</li>
+                <li><strong class="text-white">Reconstruction losses:</strong> During training, the decoder is trained through a combination of multi-period/multi-scale discriminators (GAN losses) and spectral distance measures (Multi-Resolution STFT Loss) to deliver exact continuous signals in both the time domain and the frequency/phase domain.</li>
+            </ol>
+
+            <!-- Chapter -->
+            <h2><a href="#">Summary and Architecture Matrix</a></h2>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-6">
+                Modern music generation solves the scaling problem through functional specialization: the autoregressive composer handles global cognitive planning over minutes at low temporal resolution. The continuous diffusion model models spectral microstructure within local windows, elastically coupled via cross-attention. Finally, the neural convolutional decoder acts as a physical transducer that upscales latent states phase-stably to full audio sampling rates using broad kernels.
+            </p>
+
+            <p class="text-base text-neutral-300 leading-relaxed mb-6">
+                The matrix below compares the technical parameters of the three system levels:
+            </p>
+
+            <!-- Table Wrapper -->
+            <div class="overflow-x-auto mb-12 border border-white/10 rounded-2xl p-4 bg-neutral-950">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-neutral-800 text-white">
+                            <th class="p-3">Parameter</th>
+                            <th class="p-3">Macro-Level: Composer-Transformer</th>
+                            <th class="p-3">Micro-Level: Diffusion Model</th>
+                            <th class="p-3">Signal-Level: Neural Decoder</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-neutral-300 divide-y divide-neutral-900">
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Primary Task</td>
+                            <td class="p-3">Semantic plan, form, lyrics, cadences</td>
+                            <td class="p-3">Spectral microstructure, denoising</td>
+                            <td class="p-3">Physical waveform, phase reconstruction</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Mathematical Model</td>
+                            <td class="p-3">Autoregressive Causal-Transformer</td>
+                            <td class="p-3">Denoising Diffusion Probabilistic Model (DDPM/DiT)</td>
+                            <td class="p-3">Transposed Convolutional Network (e.g., HiFi-GAN)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Temporal Sampling Rate</td>
+                            <td class="p-3">20 to 50 Hz</td>
+                            <td class="p-3">50 to 100 Hz</td>
+                            <td class="p-3">44,100 to 48,000 Hz</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Step Duration ($\Delta t$)</td>
+                            <td class="p-3">20 to 50 ms per token</td>
+                            <td class="p-3">10 to 20 ms per latent frame</td>
+                            <td class="p-3">approx. 20.8 to 22.7 $\mu$s per sample</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Dimensionality</td>
+                            <td class="p-3">1,024 to 4,096 (Discrete/Embeddings)</td>
+                            <td class="p-3">64 to 100 (Continuous)</td>
+                            <td class="p-3">1 (Mono) to 2 (Stereo PCM)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Working Scope / Window</td>
+                            <td class="p-3">Global (Entire song: 2 to 4 min)</td>
+                            <td class="p-3">Locally blocked (30 to 60 s chunks)</td>
+                            <td class="p-3">Continuously sliding via kernels</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Context Coupling</td>
+                            <td class="p-3">Full Self-Attention via KV-Cache</td>
+                            <td class="p-3">Cross-Attention to composer keys/values</td>
+                            <td class="p-3">Local receptive fields ($K = 3, 7, 11$)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-white">Phase Relevance</td>
+                            <td class="p-3">None (purely semantic/symbolic)</td>
+                            <td class="p-3">Medium (spectral envelope)</td>
+                            <td class="p-3">Critical (avoidance of Dirac clicks)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Image Container -->
+            <div class="relative rounded-3xl overflow-hidden border border-white/10 group mb-12">
+                <img src="../images/under_the_hood.webp" alt="Julia looking under the hood">
+                <div class="absolute bottom-6 left-8">
+                    <p class="text-[10px] font-black uppercase tracking-[0.5em] text-black/80">Julia looking under the hood</p>
+                </div>
+            </div>
+
+        </article>
+
+        </main>
+
+        <!-- Footer placeholder -->
+        <div id="footer-placeholder"></div>
+    </div>
+
+</body>
+</html>
