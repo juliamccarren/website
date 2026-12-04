@@ -5,7 +5,7 @@ import uuid
 import glob
 
 # --- KONFIGURATION ---
-VERSION = "161" 
+VERSION = "162" 
 TARGET_DIR = f"v{VERSION}"
 BASE_DIR = "." 
 

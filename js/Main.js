@@ -157,6 +157,7 @@ async function loadAndDisplayFeatureSongs() {
     try {
         // Fetch all the feature songs by their specific IDs
         const songIds = [
+            'buona_panigale',
             'esultate_gioite',
             'il_primo_rocker',
             'storia_di_natale_I',
